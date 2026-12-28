@@ -1,0 +1,21 @@
+name: Build APK
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: unzip -qo OurHousehold-android.zip
+      - run: bash gradlew assembleRelease --no-daemon -PbuildNumber=${{ github.run_number }}
+        working-directory: OurHousehold
+      - run: |
+          cp OurHousehold/app/build/outputs/apk/release/app-release.apk OurHousehold.apk
+          gh release create build-${{ github.run_number }} OurHousehold.apk --title "Our Household ${{ github.run_number }}" --notes "Download OurHousehold.apk below."
+        env:
+          GH_TOKEN: ${{ github.token }}
